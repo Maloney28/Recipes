@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeView Recipe</title>
+  <script id="recipe-schema" type="application/ld+json"></script>
+  <style>
+    body { font-family: -apple-system, sans-serif; padding: 20px; max-width: 600px; margin: auto; line-height: 1.5; }
+    h1 { font-size: 1.8rem; }
+    h2 { margin-top: 1.5rem; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <h1 id="r-title">Recipe</h1>
+  <h2>Ingredients</h2>
+  <ul id="r-ingredients"></ul>
+  <h2>Method</h2>
+  <ol id="r-steps"></ol>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get('title') || 'My Recipe';
+    const ingredients = (params.get('ing') || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const steps = (params.get('steps') || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+    document.title = title;
+    document.getElementById('r-title').textContent = title;
+
+    ingredients.forEach(item => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      document.getElementById('r-ingredients').appendChild(li);
+    });
+
+    steps.forEach(step => {
+      const li = document.createElement('li');
+      li.textContent = step;
+      document.getElementById('r-steps').appendChild(li);
+    });
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "Recipe",
+      "name": title,
+      "recipeIngredient": ingredients,
+      "recipeInstructions": steps.map(step => ({ "@type": "HowToStep", "text": step }))
+    };
+    document.getElementById('recipe-schema').textContent = JSON.stringify(schema);
+  </script>
+</body>
+</html>
